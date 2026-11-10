@@ -142,12 +142,12 @@ if [ -d "$MUSIC_DIR" ]; then
 
     rm -f $SCRIPT_DIR/id_filename_map_but_so_its_not_corrupted_during_download.tmp
     REMOVED_COUNT=0
+    ADDED=0
 
 
     # This checks for any new songs so that you get asked if you want to change the title of your newly downloaded songs
     # I found the YouTube song names anoying because alot of them had a bunch of random junk in the names
     if [ -f "$SCRIPT_DIR/new_songs.tmp" ]; then
-        ADDED = 0
         echo -e "\nMusic sync: Tagging new songs..."
         # Heres the part where we make sure it asks you for each song because I forgot to do that in some earlier versions of the script
         while IFS='|' read -r id filename <&3; do
@@ -224,7 +224,7 @@ if [ -d "$MUSIC_DIR" ]; then
     if [[ $ADDED -gt 0 || $REMOVED_COUNT -gt 0 ]]; then
         echo ""
         echo "Music sync: Songs were added or removed, updating playlist"
-        ls -1 *.mp3 | grep -v "^\." > "$PLAYLIST_FILE"
+        ls -1 *.mp3 > "$PLAYLIST_FILE"
     fi
 
 
