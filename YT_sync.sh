@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 
 # Dependency check -----------------------------------------------------------------------------------------------
-# support for nix tools & dependency checking - @ripples1253/Ripley White <3
+# support for nix tools & package dependency checking - @ripples1253/Ripley White <3
 
 REQUIRED_TOOLS=("yt-dlp" "ffmpeg" "mid3v2") # if these commands don't exist, error and die
 
-# if [[ -z "${IN_NIX_SHELL-}" ]] && type -p nix-shell > /dev/null 2>&1; then
-#     echo "found nix-shell, relaunching!"
-#     exec nix-shell -p $DEPS --run "$(printf "%q " "$0" "$@")"
-#     exit 0
-# fi
+if [[ -z "${IN_NIX_SHELL-}" ]] && type -p nix-shell > /dev/null 2>&1; then
+    echo "found nix-shell, relaunching!"
+    exec nix-shell -p $DEPS --run "$(printf "%q " "$0" "$@")"
+    exit 0
+fi
 
 for tool in "${REQUIRED_TOOLS[@]}"; do
     if ! type -p "$tool" > /dev/null 2>&1; then
@@ -28,6 +28,9 @@ export LANG=C.UTF-8
 
 # Checking if a dedicated chache dir is set to be used, and then use it ------------------------------------------
 
+# Try to make a file in the cache dir before running the script to make sure the cache dir exists
+cat "temporary file for YT_sync.sh. You can delete this file if it hasn't already been deleted automatically" > "$CACHE_DIR"/YT_dlp_cache_check.tmp
+
 NO_CACHE=0
 
 if [[ $CACHE_DIR == "" ]]; then
@@ -35,10 +38,15 @@ if [[ $CACHE_DIR == "" ]]; then
     mkdir "$CACHE_DIR"
     # This is to remove the temporary cache dir thats made in SCRIPT_DIR at the end
     NO_CACHE=1
+elif [ ! -f "$CACHE_DIR"/YT_dlp_cache_check.tmp ]; then
+    echo "$CACHE_DIR can't be written to, please check that the drive you're using as cache is mounted and try again"
+    exit 1
 fi
 
-cd "$CACHE_DIR"
+# Remove the cache check file
+rm "$CACHE_DIR"/YT_dlp_cache_check.tmp
 
+cd "$CACHE_DIR"
 # Check internet connection and music dir storage ---------------------------------------------------------------
 
 cd "$MUSIC_DIR"
