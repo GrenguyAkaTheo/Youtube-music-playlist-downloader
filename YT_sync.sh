@@ -1,5 +1,27 @@
 #!/usr/bin/env bash
 
+# Import/set the configs -----------------------------------------------------------------------------------------
+
+SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
+source $SCRIPT_DIR/YT_sync.conf
+export LC_ALL=C.UTF-8
+export LANG=C.UTF-8
+
+# Welcome messages -----------------------------------------------------------------------------------------------
+
+if [ $WELCOME_MESSAGE -ne 0 ]; then
+    echo "Hey, thanks for using this yt-playlist downloader.
+Please make sure you've set up the YT_sync.conf file!!
+
+Do NOT distrobute any files you get from using this script, and if you do, I
+(@GrenguyAkaTheo on GitHub)am not responsible for any actions you've made as
+of this script as it is purely a working proof of concept.
+
+To disable this message, set 'WELCOME_MESSAGE' to 0 in YT_sync.conf"
+
+    sleep 5
+fi
+
 # Dependency check -----------------------------------------------------------------------------------------------
 # support for nix tools & package dependency checking - @ripples1253/Ripley White <3
 
@@ -18,13 +40,6 @@ for tool in "${REQUIRED_TOOLS[@]}"; do
     fi
 done
 echo "dependency check successful!"
-
-# Import/set the configs -----------------------------------------------------------------------------------------
-
-SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
-source $SCRIPT_DIR/YT_sync.conf
-export LC_ALL=C.UTF-8
-export LANG=C.UTF-8
 
 # Checking if a dedicated chache dir is set to be used, and then use it ------------------------------------------
 
