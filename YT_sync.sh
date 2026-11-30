@@ -44,7 +44,7 @@ echo "dependency check successful!"
 # Checking if a dedicated chache dir is set to be used, and then use it ------------------------------------------
 
 # Try to make a file in the cache dir before running the script to make sure the cache dir exists
-cat "temporary file for YT_sync.sh. You can delete this file if it hasn't already been deleted automatically" > "$CACHE_DIR"/YT_dlp_cache_check.tmp
+echo "temporary file for YT_sync.sh. You can delete this file if it hasn't already been deleted automatically" > "$CACHE_DIR"/YT_dlp_cache_check.tmp
 
 NO_CACHE=0
 
