@@ -7,6 +7,37 @@ source $SCRIPT_DIR/YT_sync.conf
 export LC_ALL=C.UTF-8
 export LANG=C.UTF-8
 
+# Check internet connection and music dir storage ---------------------------------------------------------------
+
+cd "$MUSIC_DIR"
+
+# Checks storage left
+AVAILABLE_KB=$(df . | tail -1 | awk '{print $4}')
+AVAILABLE_MB=$((AVAILABLE_KB / 1024))
+echo "Storage Check: "$AVAILABLE_MB"MB remaining."
+
+if [ "$AVAILABLE_MB" -lt 256 ]; then
+    echo "WARNING: LOW DISK SPACE ($AVAILABLE_MB MB). Sync cancelled."
+    exit 1
+fi
+
+# Checks for internet
+CONNECTED=false
+
+for i in {1..5}; do
+    if ping -q -c 1 -W 1 8.8.8.8 >/dev/null 2>&1; then
+       CONNECTED=true
+       break
+   fi
+   echo "Music sync: Waiting for WiFi... (Attempt $i)"
+   sleep 5
+done
+
+if [ $CONNECTED = false ]; then
+    echo "ERROR: No WiFi available. Music sync will not procede."
+    exit 1
+fi
+
 # Welcome messages -----------------------------------------------------------------------------------------------
 
 if [ $WELCOME_MESSAGE -ne 0 ]; then
@@ -62,36 +93,6 @@ fi
 rm "$CACHE_DIR"/YT_dlp_cache_check.tmp
 
 cd "$CACHE_DIR"
-# Check internet connection and music dir storage ---------------------------------------------------------------
-
-cd "$MUSIC_DIR"
-
-# Checks storage left
-AVAILABLE_KB=$(df . | tail -1 | awk '{print $4}')
-AVAILABLE_MB=$((AVAILABLE_KB / 1024))
-echo "Storage Check: "$AVAILABLE_MB"MB remaining."
-
-if [ "$AVAILABLE_MB" -lt 256 ]; then
-    echo "WARNING: LOW DISK SPACE ($AVAILABLE_MB MB). Sync cancelled."
-    exit 1
-fi
-
-# Checks for internet
-CONNECTED=false
-
-for i in {1..5}; do
-    if ping -q -c 1 -W 1 8.8.8.8 >/dev/null 2>&1; then
-       CONNECTED=true
-       break
-   fi
-   echo "Music sync: Waiting for WiFi... (Attempt $i)"
-   sleep 5
-done
-
-if [ $CONNECTED = false ]; then
-    echo "ERROR: No WiFi available. Music sync will not procede."
-    exit 1
-fi
 
 # Makes sure there's a filename to yt ID map file ---------------------------------------------------------------
 
@@ -226,11 +227,10 @@ mv -- "$CACHE_DIR"/*.mp3 "$MUSIC_DIR"/ 2>/dev/null
 # Update the playlist file -------------------------------------------------------------------------------------
 
 if [[ $ADDED -gt 0 || $REMOVED -gt 0 ]]; then
-    cp "$PLAYLIST_FILE" "$CACHE_DIR/$(basename $PLAYLIST_FILE).tmp"
+    cd "$MUSIC_DIR"
     echo "Songs were added or removed, updating playlist"
-    ls -1 *.mp3 > "$CACHE_DIR/$(basename $PLAYLIST_FILE).tmp"
-    ls -1 "$OTHER_SONGS_FOLDER"/* >> "$CACHE_DIR/$(basename $PLAYLIST_FILE).tmp"
-    mv -- "$CACHE_DIR/$(basename $PLAYLIST_FILE).tmp" "$PLAYLIST_FILE" 2>/dev/null
+    ls -1 *.mp3 > "$PLAYLIST_FILE"
+    ls -1 "$OTHER_SONGS_FOLDER"/* >> "$PLAYLIST_FILE"
 fi
 
 # Update the sync log ------------------------------------------------------------------------------------------
